@@ -1,0 +1,6 @@
+{"id":"s1","category":"shelter","gold":"present"}
+{"id":"s2","category":"water","gold":"present"}
+{"id":"s3","category":"health","gold":"absent"}
+{"id":"s4","category":"shelter","gold":"absent"}
+{"id":"s5","category":"food","gold":"present"}
+{"id":"s6","category":"water","gold":"absent"}

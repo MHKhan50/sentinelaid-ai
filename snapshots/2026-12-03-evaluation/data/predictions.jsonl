@@ -1,0 +1,6 @@
+{"id":"s1","category":"shelter","predicted":"present"}
+{"id":"s2","category":"water","predicted":"absent"}
+{"id":"s3","category":"health","predicted":"present"}
+{"id":"s4","category":"shelter","predicted":"absent"}
+{"id":"s5","category":"food","predicted":"present"}
+{"id":"s6","category":"water","predicted":"absent"}
