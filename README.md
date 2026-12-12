@@ -43,7 +43,7 @@ The main view uses the 17 countries with a humanitarian response that also have 
 humanitarian-needs data, but 7 (Afghanistan, Myanmar, Nigeria, Syria, Chad, Ukraine, Yemen) lack a district
 population list in HAPI and are left out of the coverage shares. The raw table is not committed.
 
-| Indicator | Median share of districts covered | Countries at 90% or more | Countries with under 10% |
+| Indicator | Median share of districts covered | Countries at 90% or more | Countries with no district data |
 |---|---|---|---|
 | conflict events | 100% | 13 | 3 |
 | humanitarian needs | 100% | 13 | 4 |
