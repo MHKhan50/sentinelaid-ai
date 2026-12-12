@@ -1,4 +1,7 @@
 # SentinelAid AI
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25135042.svg)](https://doi.org/10.5281/zenodo.25135042)
+
 **Local multi-agent humanitarian crisis intelligence and civilian-protection research assistant.**
 
 SentinelAid organizes researcher-supplied public reports into claims, humanitarian needs, evidence gaps, contradictions, and a cautious situation brief. It is a research prototype, not an operational command system.
