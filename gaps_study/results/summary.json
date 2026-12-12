@@ -1,0 +1,207 @@
+{
+ "locations": 245,
+ "locations_with_district_baseline": 77,
+ "districts": 12177,
+ "indicators": [
+  "conflict-events",
+  "food-prices-market-monitor",
+  "food-security",
+  "hazards-rainfall",
+  "humanitarian-needs",
+  "idps",
+  "operational-presence"
+ ],
+ "per_indicator": [
+  {
+   "indicator": "food-prices-market-monitor",
+   "locations_with_any_data": 95,
+   "locations_with_district_data": 94,
+   "median_district_coverage": 0.020833333333333332,
+   "countries_full_district_coverage": 12
+  },
+  {
+   "indicator": "conflict-events",
+   "locations_with_any_data": 242,
+   "locations_with_district_data": 24,
+   "median_district_coverage": 0.0,
+   "countries_full_district_coverage": 14
+  },
+  {
+   "indicator": "food-security",
+   "locations_with_any_data": 50,
+   "locations_with_district_data": 35,
+   "median_district_coverage": 0.0,
+   "countries_full_district_coverage": 15
+  },
+  {
+   "indicator": "hazards-rainfall",
+   "locations_with_any_data": 127,
+   "locations_with_district_data": 51,
+   "median_district_coverage": 0.0,
+   "countries_full_district_coverage": 18
+  },
+  {
+   "indicator": "humanitarian-needs",
+   "locations_with_any_data": 24,
+   "locations_with_district_data": 18,
+   "median_district_coverage": 0.0,
+   "countries_full_district_coverage": 11
+  },
+  {
+   "indicator": "idps",
+   "locations_with_any_data": 44,
+   "locations_with_district_data": 33,
+   "median_district_coverage": 0.0,
+   "countries_full_district_coverage": 7
+  },
+  {
+   "indicator": "operational-presence",
+   "locations_with_any_data": 21,
+   "locations_with_district_data": 20,
+   "median_district_coverage": 0.0,
+   "countries_full_district_coverage": 9
+  }
+ ],
+ "response_countries": [
+  "BFA",
+  "CAF",
+  "CMR",
+  "COD",
+  "COL",
+  "ETH",
+  "GTM",
+  "HND",
+  "HTI",
+  "MLI",
+  "MOZ",
+  "NER",
+  "SDN",
+  "SLV",
+  "SOM",
+  "SSD",
+  "VEN"
+ ],
+ "per_indicator_response_countries": [
+  {
+   "indicator": "conflict-events",
+   "median_district_coverage": 1.0,
+   "countries_over_90pct": 13,
+   "countries_zero": 3
+  },
+  {
+   "indicator": "humanitarian-needs",
+   "median_district_coverage": 1.0,
+   "countries_over_90pct": 13,
+   "countries_zero": 4
+  },
+  {
+   "indicator": "hazards-rainfall",
+   "median_district_coverage": 0.9754098360655737,
+   "countries_over_90pct": 13,
+   "countries_zero": 2
+  },
+  {
+   "indicator": "operational-presence",
+   "median_district_coverage": 0.9098360655737705,
+   "countries_over_90pct": 9,
+   "countries_zero": 3
+  },
+  {
+   "indicator": "food-security",
+   "median_district_coverage": 0.82,
+   "countries_over_90pct": 8,
+   "countries_zero": 5
+  },
+  {
+   "indicator": "idps",
+   "median_district_coverage": 0.4925373134328358,
+   "countries_over_90pct": 6,
+   "countries_zero": 4
+  },
+  {
+   "indicator": "food-prices-market-monitor",
+   "median_district_coverage": 0.4714285714285714,
+   "countries_over_90pct": 2,
+   "countries_zero": 0
+  }
+ ],
+ "per_location_mean_coverage": {
+  "AZE": 0.0,
+  "BRA": 0.0,
+  "BLZ": 0.0,
+  "BWA": 0.0,
+  "GLP": 0.0,
+  "GEO": 0.0,
+  "FSM": 0.0,
+  "ERI": 0.0,
+  "GUF": 0.0,
+  "PRK": 0.0,
+  "ROU": 0.0,
+  "SLB": 0.0,
+  "SUR": 0.0,
+  "MTQ": 0.0,
+  "MAR": 0.0,
+  "KIR": 0.0,
+  "POL": 0.0,
+  "STP": 0.0,
+  "VIR": 0.0,
+  "TUN": 0.0,
+  "TON": 0.0,
+  "THA": 0.0,
+  "SYC": 0.0,
+  "SVK": 0.0,
+  "NIC": 0.002,
+  "ZAF": 0.005,
+  "MNG": 0.006,
+  "VUT": 0.011,
+  "NAM": 0.011,
+  "CIV": 0.013,
+  "LAO": 0.016,
+  "AGO": 0.017,
+  "LBR": 0.026,
+  "IDN": 0.035,
+  "MEX": 0.096,
+  "PRY": 0.123,
+  "CHL": 0.125,
+  "ZWE": 0.127,
+  "IRN": 0.132,
+  "TUR": 0.134,
+  "CRI": 0.134,
+  "SLV": 0.134,
+  "KGZ": 0.143,
+  "RWA": 0.143,
+  "GTM": 0.154,
+  "GHA": 0.157,
+  "PNG": 0.181,
+  "NPL": 0.189,
+  "PHL": 0.193,
+  "GIN": 0.193,
+  "BEN": 0.25,
+  "SLE": 0.275,
+  "MWI": 0.281,
+  "HND": 0.281,
+  "FJI": 0.286,
+  "BDI": 0.286,
+  "LKA": 0.286,
+  "DOM": 0.29,
+  "COL": 0.313,
+  "UGA": 0.323,
+  "PAK": 0.338,
+  "MDG": 0.351,
+  "TZA": 0.429,
+  "BGD": 0.509,
+  "HTI": 0.538,
+  "VEN": 0.559,
+  "ETH": 0.66,
+  "COD": 0.666,
+  "SDN": 0.711,
+  "BFA": 0.719,
+  "SOM": 0.764,
+  "SSD": 0.793,
+  "NER": 0.872,
+  "MOZ": 0.89,
+  "CAF": 0.924,
+  "MLI": 0.934,
+  "CMR": 1.0
+ }
+}

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SentinelAid: evidence gaps in local humanitarian data, from the HDX HAPI availability table"
+abstract: "Across 17 countries with a humanitarian response and a district list in HDX HAPI, needs, conflict and rainfall data cover all or nearly all districts in the median country, but displacement (49%) and market-price data (47%) cover about half; Central American responses have district needs figures but little else, and four large responses publish needs only at province level. Includes a cautious situation-brief prototype for public reports."
+version: 0.1.0
+date-released: 2026-12-12
+type: software
+license: MIT
+repository-code: "https://github.com/MHKhan50/sentinelaid-ai"
+authors:
+  - family-names: Hussain
+    given-names: Muzammal
+    affiliation: "Independent researcher, Glasgow, United Kingdom"
+    orcid: "https://orcid.org/0009-0001-2570-5686"
+keywords:
+  - humanitarian data
+  - evidence gaps
+  - HDX
+  - situation analysis

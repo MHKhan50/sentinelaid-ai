@@ -33,3 +33,38 @@ Click **Load fictional demo**, then **Run assessment**. The included scenario is
 
 ## Research directions
 Compare single-model summarization with the multi-agent pipeline. Evaluate claim extraction, evidence attribution, humanitarian-needs categorization, contradiction detection, unsupported-claim rate, expert-rated usefulness, latency, and local memory use. Publish the annotation protocol and report failure cases.
+
+## Real-data study: where is local humanitarian data missing?
+
+`gaps_study/gaps_study.py` reads the HDX HAPI data-availability table (OCHA Centre for Humanitarian Data; run on
+12 December 2026), which lists every admin area each indicator covers. For each country, coverage is the share of
+its districts (the admin-2 units in its baseline-population table) that have district-level data for an indicator.
+The main view uses the 17 countries with a humanitarian response that also have a district list; 24 countries have
+humanitarian-needs data, but 7 (Afghanistan, Myanmar, Nigeria, Syria, Chad, Ukraine, Yemen) lack a district
+population list in HAPI and are left out of the coverage shares. The raw table is not committed.
+
+| Indicator | Median share of districts covered | Countries at 90% or more | Countries with under 10% |
+|---|---|---|---|
+| conflict events | 100% | 13 | 3 |
+| humanitarian needs | 100% | 13 | 4 |
+| hazards rainfall | 98% | 13 | 2 |
+| operational presence | 91% | 9 | 3 |
+| food security | 82% | 8 | 5 |
+| idps | 49% | 6 | 4 |
+| food prices market monitor | 47% | 2 | 0 |
+
+![Evidence gaps](gaps_study/results/evidence_gaps.png)
+
+Findings:
+
+1. **Needs, conflict and rainfall are local almost everywhere; displacement and market prices are not.** Half or
+   more of the districts lack IDP or food-price data in the median response country.
+2. **Gaps cluster by country.** The Central American responses (El Salvador, Guatemala, Honduras) have
+   district-level needs figures but little else, so a brief there rests on one source.
+3. **Some large responses publish needs only at province level** (Burkina Faso, DR Congo, Ethiopia, Colombia):
+   a district ranking of needs is not possible from HAPI there.
+4. A situation brief should state, district by district, which indicators it actually had, so that a missing
+   alarm is not read as a calm district.
+
+Limits: coverage, not quality or recency (the table carries no reference dates); one snapshot; HAPI holds a subset
+of what exists on HDX. Kaggle CPU notebook: `notebooks/evidence_gaps_cpu.ipynb`.

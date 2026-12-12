@@ -9,3 +9,4 @@ __pycache__/
 *.backup
 *.v2-backup
 .agents/
+gaps_study/results/raw_*.csv

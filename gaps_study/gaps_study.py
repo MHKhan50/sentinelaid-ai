@@ -4,8 +4,9 @@ Data: the HDX HAPI data-availability table (OCHA Centre for Humanitarian Data), 
 indicator, the admin level and the reference period of the data HAPI holds. A situation brief built from these data
 can only be as local and as recent as they are.
 
-Measures per indicator: number of locations covered, share with district-level (admin-2) data, and the age of the
-latest data in months at the time of the run. Per location: how many indicators are older than 12 months.
+Measures: for each country and indicator, the share of the country's districts (admin-2 units in the
+baseline-population table) that have district-level data; per indicator, how many countries have any data and how
+many have district-level data. The table carries no reference dates, so data age is not measured here.
 The raw table is saved first.
 """
 from __future__ import annotations
@@ -53,32 +54,45 @@ def get(out):
 
 
 def run(df: pd.DataFrame, out: str, now=None) -> dict:
-    now = pd.Timestamp(now or datetime.now(timezone.utc).date())
+    """Coverage of each indicator by location and admin level. The availability table lists which admin units each
+    indicator covers (it has no reference dates), so gaps are measured as coverage: for each country, the share of its
+    districts (the admin-2 units in the baseline-population table) that have district-level data for each indicator."""
+    os.makedirs(out, exist_ok=True)
     d = df.copy()
-    ind = "subcategory" if "subcategory" in d else ("category" if "category" in d else d.columns[0])
-    end = next(c for c in ("reference_period_end", "reference_period_start") if c in d)
-    d["end"] = pd.to_datetime(d[end], errors="coerce", utc=True).dt.tz_localize(None)
-    d["level"] = pd.to_numeric(d.get("admin_level", 0), errors="coerce").fillna(0)
-    g = d.groupby([ind, "location_code"]).agg(latest=("end", "max"), max_level=("level", "max")).reset_index()
-    g["age_months"] = ((now - g.latest).dt.days / 30.44).round(1)
-    per_ind = g.groupby(ind).agg(locations=("location_code", "nunique"),
-                                 admin2_share=("max_level", lambda s: float((s >= 2).mean())),
-                                 median_age_months=("age_months", "median"),
-                                 stale_share=("age_months", lambda s: float((s > 12).mean()))).sort_values("stale_share")
-    per_loc = g.groupby("location_code").agg(indicators=(ind, "nunique"),
-                                             stale=("age_months", lambda s: int((s > 12).sum())),
-                                             admin2=("max_level", lambda s: int((s >= 2).sum()))).sort_values("stale", ascending=False)
-    per_ind.to_csv(os.path.join(out, "per_indicator.csv")); per_loc.to_csv(os.path.join(out, "per_location.csv"))
-    g.to_csv(os.path.join(out, "indicator_location.csv"), index=False)
-    res = {"run_date": str(now.date()), "indicator_field": ind, "indicators": int(g[ind].nunique()),
-           "locations": int(g.location_code.nunique()), "pairs": int(len(g)),
-           "share_pairs_older_than_12_months": float((g.age_months > 12).mean()),
-           "share_pairs_with_admin2": float((g.max_level >= 2).mean()),
-           "per_indicator": per_ind.round(3).reset_index().to_dict("records")}
+    d["admin_level"] = pd.to_numeric(d["admin_level"], errors="coerce").fillna(0).astype(int)
+    ind = "subcategory" if "subcategory" in d else "category"
+    base = d[(d[ind] == "baseline-population") & (d.admin_level == 2)].groupby("location_code").admin2_code.nunique()
+    cov = (d[d.admin_level == 2].groupby(["location_code", ind]).admin2_code.nunique().unstack(fill_value=0)
+           .reindex(base.index, fill_value=0))
+    share = cov.div(base, axis=0).clip(upper=1.0)
+    best = d.groupby(["location_code", ind]).admin_level.max().unstack()
+    indicators = [c for c in share.columns if c != "baseline-population"]
+    share = share[indicators]
+    share.round(3).to_csv(os.path.join(out, "district_coverage.csv"))
+    best.to_csv(os.path.join(out, "best_admin_level.csv"))
+    locs = sorted(d.location_code.unique())
+    per_ind = []
+    for c in indicators:
+        lv = best[c].reindex(locs) if c in best else pd.Series(index=locs, dtype=float)
+        per_ind.append({"indicator": c, "locations_with_any_data": int(lv.notna().sum()),
+                        "locations_with_district_data": int((lv >= 2).sum()),
+                        "median_district_coverage": float(share[c].median()),
+                        "countries_full_district_coverage": int((share[c] >= 0.95).sum())})
+    per_ind = sorted(per_ind, key=lambda r: -r["median_district_coverage"])
+    # countries with a humanitarian response (they have humanitarian-needs data at any level)
+    hrp = sorted(set(d[d[ind] == "humanitarian-needs"].location_code) & set(share.index))
+    sh = share.loc[hrp]
+    hrp_rows = [{"indicator": c, "median_district_coverage": float(sh[c].median()),
+                 "countries_over_90pct": int((sh[c] >= 0.9).sum()), "countries_zero": int((sh[c] == 0).sum())}
+                for c in indicators]
+    sh.round(3).to_csv(os.path.join(out, "district_coverage_response_countries.csv"))
+    res = {"locations": len(locs), "locations_with_district_baseline": int(len(base)), "districts": int(base.sum()),
+           "indicators": indicators, "per_indicator": per_ind,
+           "response_countries": hrp, "per_indicator_response_countries": sorted(hrp_rows, key=lambda r: -r["median_district_coverage"]),
+           "per_location_mean_coverage": share.mean(axis=1).round(3).sort_values().to_dict()}
     with open(os.path.join(out, "summary.json"), "w") as fh:
-        json.dump(res, fh, indent=1, default=str)
-    print(json.dumps({k: v for k, v in res.items() if k != "per_indicator"}, indent=1), flush=True)
-    print(per_ind.round(2).to_string(), flush=True)
+        json.dump(res, fh, indent=1)
+    print(pd.DataFrame(per_ind).to_string(), flush=True)
     return res
 
 
@@ -86,16 +100,20 @@ def figure(out: str, path: str):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    p = pd.read_csv(os.path.join(out, "per_indicator.csv")).sort_values("median_age_months")
-    name = p.columns[0]
-    fig, ax = plt.subplots(1, 2, figsize=(12, 0.38 * len(p) + 1.6), sharey=True)
-    y = np.arange(len(p))
-    ax[0].barh(y, p.median_age_months, color="#1f5fbf"); ax[0].axvline(12, color="#d62728", ls="--", lw=1.5)
-    ax[0].set_yticks(y); ax[0].set_yticklabels(p[name].str.replace("_", " ")); ax[0].set_xlabel("Median age of latest data (months)")
-    ax[1].barh(y, p.admin2_share, color="#7cc47c"); ax[1].set_xlim(0, 1); ax[1].set_xlabel("Share of locations with district-level data")
-    for a in ax:
-        a.spines[["top", "right"]].set_visible(False); a.grid(axis="x", alpha=0.3)
-    fig.tight_layout(); fig.savefig(path, dpi=160)
+    from matplotlib.colors import BoundaryNorm, ListedColormap
+    f = os.path.join(out, "district_coverage_response_countries.csv")
+    s = pd.read_csv(f if os.path.exists(f) else os.path.join(out, "district_coverage.csv"), index_col=0)
+    s = s[s.mean().sort_values(ascending=False).index]
+    s = s.loc[s.mean(axis=1).sort_values(ascending=False).index]
+    cmap = ListedColormap(["#d62728", "#f2c12e", "#7cc47c", "#1f5fbf"])
+    norm = BoundaryNorm([0, 0.1, 0.5, 0.9, 1.0001], cmap.N)
+    fig, ax = plt.subplots(figsize=(3.0 + 0.6 * s.shape[1], 1.4 + 0.28 * s.shape[0]))
+    im = ax.imshow(s.to_numpy(), aspect="auto", cmap=cmap, norm=norm)
+    ax.set_xticks(range(s.shape[1])); ax.set_xticklabels([c.replace("-", " ") for c in s.columns], rotation=45, ha="right")
+    ax.set_yticks(range(s.shape[0])); ax.set_yticklabels(s.index)
+    ax.set_title("Countries with a humanitarian response: share of districts\nwith district-level data, by indicator (HDX HAPI)", fontsize=10)
+    cb = fig.colorbar(im, ax=ax, fraction=0.03, ticks=[0.05, 0.3, 0.7, 0.95])
+    cb.ax.set_yticklabels(["under 10%", "10-50%", "50-90%", "90% or more"]); fig.tight_layout(); fig.savefig(path, dpi=160)
 
 
 def main():
