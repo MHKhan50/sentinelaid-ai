@@ -10,10 +10,14 @@ import gaps_study as gs  # noqa: E402
 def test_run(tmp_path):
     rows = []
     for a in range(10):
-        rows.append({"location_code": "YEM", "admin2_code": f"Y{a}", "admin_level": 2, "subcategory": "baseline-population"})
+        rows.append(
+            {"location_code": "YEM", "admin2_code": f"Y{a}", "admin_level": 2, "subcategory": "baseline-population"}
+        )
         if a < 4:
             rows.append({"location_code": "YEM", "admin2_code": f"Y{a}", "admin_level": 2, "subcategory": "idps"})
-        rows.append({"location_code": "YEM", "admin2_code": f"Y{a}", "admin_level": 2, "subcategory": "humanitarian-needs"})
+        rows.append(
+            {"location_code": "YEM", "admin2_code": f"Y{a}", "admin_level": 2, "subcategory": "humanitarian-needs"}
+        )
     rows.append({"location_code": "SDN", "admin2_code": None, "admin_level": 1, "subcategory": "idps"})
     res = gs.run(pd.DataFrame(rows), str(tmp_path))
     r = {x["indicator"]: x for x in res["per_indicator_response_countries"]}

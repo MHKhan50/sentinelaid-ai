@@ -1,5 +1,7 @@
 import os
+
 from dotenv import load_dotenv
+
 from .ollama import ask
 
 load_dotenv()
@@ -21,9 +23,7 @@ State uncertainty and require human verification.
 
 
 def model(key, default, legacy=None):
-    return os.getenv(key) or (
-        os.getenv(legacy) if legacy else None
-    ) or default
+    return os.getenv(key) or (os.getenv(legacy) if legacy else None) or default
 
 
 def run(text, question, progress=None):
@@ -36,25 +36,23 @@ def run(text, question, progress=None):
     stages = [
         (
             "News Intelligence Agent",
-            model("NEWS_INTELLIGENCE_MODEL", "mistral:7b",
-                  "REPORT_ANALYST_MODEL"),
+            model("NEWS_INTELLIGENCE_MODEL", "mistral:7b", "REPORT_ANALYST_MODEL"),
             """Analyse the supplied public reports.
 Extract distinct conflict-related humanitarian claims.
 Record source labels, dates and locations only when supplied.
 Separate direct reporting from inference.
 Identify relevant reported developments and information gaps.
-Do not independently claim that an event is verified."""
+Do not independently claim that an event is verified.""",
         ),
         (
             "Crisis Detection Agent",
-            model("CRISIS_DETECTION_MODEL", "qwen2.5:7b",
-                  "NEEDS_MODEL"),
+            model("CRISIS_DETECTION_MODEL", "qwen2.5:7b", "NEEDS_MODEL"),
             """Identify evidence-supported humanitarian concerns:
 food security, clean water, healthcare, hospitals, shelter,
 displacement, accessibility and humanitarian access.
 For each concern provide supporting source labels,
 reported details, uncertainty and missing information.
-Do not invent crisis events, statistics or casualty figures."""
+Do not invent crisis events, statistics or casualty figures.""",
         ),
         (
             "Civilian Risk Assessment Agent",
@@ -66,12 +64,11 @@ Distinguish immediate reported concerns from longer-term needs.
 Do not assess individual people, identify targets,
 predict attacks or provide operational recommendations.
 These classifications are research priorities, not
-validated probabilities or definitive safety determinations."""
+validated probabilities or definitive safety determinations.""",
         ),
         (
             "Evidence Verification Agent",
-            model("EVIDENCE_VERIFICATION_MODEL", "qwen2.5:3b",
-                  "REVIEWER_MODEL"),
+            model("EVIDENCE_VERIFICATION_MODEL", "qwen2.5:3b", "REVIEWER_MODEL"),
             """Perform a rigorous source-by-source evidence audit.
 
 SOURCE COVERAGE IS MANDATORY:
@@ -122,12 +119,11 @@ Finish with:
 3. Conflicting information alerts.
 4. Unsupported assertions.
 5. Outstanding verification questions.
-6. Explicit confirmation that every supplied source was reviewed."""
+6. Explicit confirmation that every supplied source was reviewed.""",
         ),
         (
             "Humanitarian Report Agent",
-            model("HUMANITARIAN_REPORT_MODEL", "llama3.2:3b",
-                  "WRITER_MODEL"),
+            model("HUMANITARIAN_REPORT_MODEL", "llama3.2:3b", "WRITER_MODEL"),
             """Prepare a professional humanitarian situation report
 with these sections:
 
@@ -145,32 +141,23 @@ with these sections:
 Use source labels from the supplied material.
 Clearly distinguish reported information from analysis.
 Never invent facts, citations or verification.
-Keep all recommendations non-operational and humanitarian."""
-        )
+Keep all recommendations non-operational and humanitarian.""",
+        ),
     ]
 
     outputs = {}
-    context = (
-        f"RESEARCH QUESTION:\n{question.strip()}\n\n"
-        f"SUPPLIED PUBLIC SOURCES:\n{text.strip()}"
-    )
+    context = f"RESEARCH QUESTION:\n{question.strip()}\n\nSUPPLIED PUBLIC SOURCES:\n{text.strip()}"
 
     for i, (name, mdl, instruction) in enumerate(stages, 1):
         if progress:
             progress(f"{i}/5 · {name}", mdl)
 
-        previous = "\n\n".join(
-            f"{key}:\n{value}" for key, value in outputs.items()
-        )
+        previous = "\n\n".join(f"{key}:\n{value}" for key, value in outputs.items())
 
         prompt = context
         if previous:
             prompt += "\n\nPREVIOUS AGENT OUTPUTS:\n" + previous
 
-        outputs[name] = ask(
-            mdl,
-            BASE + "\n" + instruction,
-            prompt
-        )
+        outputs[name] = ask(mdl, BASE + "\n" + instruction, prompt)
 
     return outputs
