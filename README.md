@@ -71,3 +71,9 @@ Findings:
 
 Limits: coverage, not quality or recency (the table carries no reference dates); one snapshot; HAPI holds a subset
 of what exists on HDX. Kaggle CPU notebook: `notebooks/evidence_gaps_cpu.ipynb`.
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
