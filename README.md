@@ -71,6 +71,11 @@ Findings:
 4. A situation brief should state, district by district, which indicators it actually had, so that a missing
    alarm is not read as a calm district.
 
+**Use it: the coverage paragraph for a brief.** `python -m sentinelaid.coverage SDN` writes, from the study's
+table, which indicators a brief on that country has at district level, which only in some districts, and which not
+at all, ending with the warning in finding 4. A country with no district list in HAPI gets a statement that
+district coverage cannot be stated, never an empty "all clear".
+
 Limits: coverage, not quality or recency (the table carries no reference dates); one snapshot; HAPI holds a subset
 of what exists on HDX. Kaggle CPU notebook: `notebooks/evidence_gaps_cpu.ipynb`.
 
