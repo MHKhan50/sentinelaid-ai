@@ -10,6 +10,15 @@ SentinelAid organizes researcher-supplied public reports into claims, humanitari
 
 **Main finding (real data):** Needs, conflict and rainfall are local almost everywhere; displacement and market prices are not.
 
+## Easy start (no terminal needed)
+
+1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or clone it.
+2. On a Mac, double-click **`start.command`** (the first time, right-click → Open, because it was downloaded).
+   On Windows or Linux, run the same steps by hand: `pip install -r requirements.txt` then `streamlit run app.py`.
+3. The page opens in your browser.
+
+It uses a free local model through [Ollama](https://ollama.com): install it once and run `ollama pull mistral:7b && ollama pull qwen2.5:7b && ollama pull llama3.1:8b && ollama pull qwen2.5:3b && ollama pull llama3.2:3b`. Nothing leaves your computer.
+
 ## Real-data study: where is local humanitarian data missing?
 
 `gaps_study/gaps_study.py` reads the HDX HAPI data-availability table (OCHA Centre for Humanitarian Data; run on
