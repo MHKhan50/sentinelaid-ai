@@ -227,6 +227,10 @@ def brief(reports: List[Dict], title: str = "Situation brief", today: Optional[d
             f"| {r['sector'].replace('_', ' ')} | {r['figure']} | {rng} | {r['independent_sources']} | "
             f"{r['confidence']} |"
         )
+    ns = needs_summary(reports)
+    lines += ["", "## Needs mentioned", ""] + [
+        f"- {k.replace('_', ' ')}: {v} of {len(reports)} reports" for k, v in ns.items() if v
+    ]
     tl = timeline(reports)
     if tl:
         lines += ["", "## Timeline", ""] + [f"- {t['date']}: {t['event']} ({t['source']})" for t in tl[:20]]
@@ -264,3 +268,52 @@ def to_docx(markdown: str, path: Path) -> None:
 
 def stamp() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M")
+
+
+def read_document(path: Path, source: str = "", day: str = "") -> Dict:
+    """One report from a PDF, a saved web page (.html) or a text file the researcher supplies."""
+    p = Path(path)
+    if p.suffix.lower() == ".pdf":
+        from pypdf import PdfReader
+
+        text = "\n".join(page.extract_text() or "" for page in PdfReader(str(p)).pages)
+    else:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if p.suffix.lower() in (".html", ".htm"):
+            text = re.sub(r"(?is)<(script|style).*?</\1>", " ", text)
+            text = re.sub(r"<[^>]+>", " ", text)
+    return {"source": source or p.stem, "date": day, "url": "", "text": " ".join(text.split())}
+
+
+def needs_summary(reports: List[Dict]) -> Dict[str, int]:
+    """How many reports mention each sector of need (food, health, shelter...)."""
+    out = {}
+    for s, rx in SECTORS.items():
+        out[s] = sum(1 for r in reports if re.search(rx, r.get("text", ""), re.I))
+    return out
+
+
+def to_pdf(markdown: str, path: Path) -> None:
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    st = getSampleStyleSheet()
+    flow = []
+    for line in markdown.splitlines():
+        if line.startswith("# "):
+            flow.append(Paragraph(escape(line[2:]), st["Title"]))
+        elif line.startswith("## "):
+            flow.append(Paragraph(escape(line[3:]), st["Heading2"]))
+        elif line.startswith("|---"):
+            continue
+        elif line.startswith("|"):
+            flow.append(Paragraph(escape(" · ".join(c.strip() for c in line.strip("|").split("|"))), st["BodyText"]))
+        elif line.startswith("- "):
+            flow.append(Paragraph("• " + escape(line[2:]), st["BodyText"]))
+        elif line.strip():
+            flow.append(Paragraph(escape(line), st["BodyText"]))
+        else:
+            flow.append(Spacer(1, 6))
+    SimpleDocTemplate(str(path)).build(flow)

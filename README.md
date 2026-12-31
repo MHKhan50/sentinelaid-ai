@@ -119,7 +119,7 @@ For a researcher who has collected public reports (CSV or JSON with `source,date
 a situation brief without any model:
 
 ```bash
-python -m sentinelaid.brief_cli reports.csv --title "Flood situation brief" --docx --out out
+python -m sentinelaid.brief_cli reports.csv --title "Flood situation brief" --docx --pdf --out out   # or a folder of PDF, HTML and text files
 ```
 
 - every count (people displaced, cases, families) is pulled out with its sentence and source

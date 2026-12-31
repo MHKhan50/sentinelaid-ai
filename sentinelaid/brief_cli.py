@@ -12,12 +12,20 @@ from . import brief_tools as B
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="sentinelaid.brief_cli")
-    ap.add_argument("reports", type=Path)
+    ap.add_argument("reports", type=Path, help="CSV/JSON of reports, or a folder of PDF, HTML and text files")
     ap.add_argument("--title", default="Situation brief")
     ap.add_argument("--docx", action="store_true", help="also write a Word copy (needs python-docx)")
+    ap.add_argument("--pdf", action="store_true", help="also write a PDF copy")
     ap.add_argument("--out", type=Path, default=Path("out"))
     a = ap.parse_args(argv)
-    reports = B.read_reports(a.reports)
+    if a.reports.is_dir():
+        reports = [
+            B.read_document(f)
+            for f in sorted(a.reports.iterdir())
+            if f.suffix.lower() in (".pdf", ".html", ".htm", ".txt")
+        ]
+    else:
+        reports = B.read_reports(a.reports)
     md = B.brief(reports, a.title)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "brief.md").write_text(md, encoding="utf-8")
@@ -25,6 +33,8 @@ def main(argv=None) -> int:
     (a.out / "figures.json").write_text(json.dumps(B.figure_ranges(cl, reports), indent=1), encoding="utf-8")
     if a.docx:
         B.to_docx(md, a.out / "brief.docx")
+    if a.pdf:
+        B.to_pdf(md, a.out / "brief.pdf")
     print(f"{len(reports)} reports, {len(cl)} figures; written to {a.out}/brief.md")
     return 0
 

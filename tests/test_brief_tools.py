@@ -63,3 +63,15 @@ def test_brief_and_cli(tmp_path):
     f = tmp_path / "r.json"
     f.write_text(json.dumps(REPORTS))
     assert main([str(f), "--out", str(tmp_path / "o")]) == 0 and (tmp_path / "o" / "brief.md").exists()
+
+
+def test_documents_needs_pdf(tmp_path):
+    d = tmp_path / "docs"
+    d.mkdir()
+    (d / "a.html").write_text("<html><script>x()</script><p>Water points closed; 3,000 people need clean water.</p>")
+    (d / "b.txt").write_text("Clinics report 120 cholera cases among displaced families.")
+    r = B.read_document(d / "a.html")
+    assert "x()" not in r["text"] and "3,000 people" in r["text"]
+    assert B.needs_summary(REPORTS)["health"] == 1
+    assert main([str(d), "--pdf", "--docx", "--out", str(tmp_path / "o")]) == 0
+    assert (tmp_path / "o" / "brief.pdf").stat().st_size > 500 and (tmp_path / "o" / "brief.docx").exists()
