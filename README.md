@@ -112,3 +112,22 @@ Every push runs lint and tests on Python 3.10 and 3.12 (GitHub Actions).
 **Muzammal Hussain**
 
 Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
+
+## Evidence brief from your own reports
+
+For a researcher who has collected public reports (CSV or JSON with `source,date,url,text`), a code-only tool builds
+a situation brief without any model:
+
+```bash
+python -m sentinelaid.brief_cli reports.csv --title "Flood situation brief" --docx --out out
+```
+
+- every count (people displaced, cases, families) is pulled out with its sentence and source
+- reports that copy another report's wording count as one source, so a figure repeated by five sites is not "five
+  confirmations"
+- figures are shown as ranges across sources, marked corroborated or single source
+- a timeline from the dates named in the reports, and a check for old content re-shared as new
+- a "Not known" list: sectors with no figures and figures resting on one source
+- e-mail addresses and phone numbers are masked
+
+It is for research and reporting only: it does not locate people or advise on operations.
