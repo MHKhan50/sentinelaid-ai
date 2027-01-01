@@ -162,3 +162,9 @@ It is for research and reporting only: it does not locate people or advise on op
 Before anything is written to a brief, SentinelAid hides emails, phone numbers, exact coordinates (decimal and
 degree-minute-second), military grid references, street addresses, and photo files and links. To hide civilians'
 names too, pass `--names names.txt` (one per line). Ordinary counts and dates stay as they are.
+
+### Urdu and Arabic briefs
+
+`--lang ur` or `--lang ar` writes the brief's headings, labels and notes in Urdu or Arabic, plus a right-to-left
+`brief.html` for reading or printing. Statements and events quoted from reports stay in their original words,
+because a machine translation of evidence could change what a source said.

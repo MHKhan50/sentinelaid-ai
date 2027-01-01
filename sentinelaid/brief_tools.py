@@ -70,6 +70,7 @@ def read_reports(path: Path) -> List[Dict]:
     return rows
 
 
+DAY_LIKE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}[-/ ]\d{1,2}[-/ ]\d{2,4}")
 PRIVATE_NAMES: List[str] = []          # names of civilians to hide, set from --names
 COORD = re.compile(r"-?\d{1,3}\.\d{3,}\s*°?\s*[NSns]?\s*,\s*-?\d{1,3}\.\d{3,}\s*°?\s*[EWew]?")
 DMS = re.compile(r"\d{1,3}°\s*\d{1,2}[′']\s*(?:\d{1,2}(?:\.\d+)?[″\"])?\s*[NS][, ]+\d{1,3}°\s*\d{1,2}[′']\s*"
@@ -83,7 +84,9 @@ def mask(text: str) -> str:
     """Hides what could endanger people: emails, phone numbers, exact coordinates and grid references, street
     addresses, photo files and links, and the names of civilians given with --names."""
     text = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "[email]", text)
-    text = re.sub(r"\+?\d[\d ()-]{8,}\d", "[phone]", text)
+    text = re.sub(r"\+?\d[\d ()-]{8,}\d",
+                  lambda m: m.group(0) if DAY_LIKE.fullmatch(m.group(0).strip()) or
+                  sum(ch.isdigit() for ch in m.group(0)) < 9 else "[phone]", text)
     text = DMS.sub("[exact location removed]", COORD.sub("[exact location removed]", text))
     text = MGRS.sub("[grid reference removed]", text)
     text = STREET.sub("[address removed]", text)

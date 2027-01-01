@@ -16,9 +16,9 @@ Based on 1 public reports supplied by the researcher. Figures are given as range
 
 ## Timeline
 
-- 2026-08-02: [S1: Fictional community aid bulletin, [phone]] A fictional local aid group reports that a community clinic has reduced its opening hours because staff cannot reliably reach the facility. (fictional_scenario)
-- 2026-08-02: [S2: Fictional municipal update, [phone]] A fictional municipal update says that water deliveries to two districts have been interrupted. (fictional_scenario)
-- 2026-08-03: [S3: Fictional relief agency note, [phone]] A fictional relief agency says it is seeking confirmation from local partners and cannot independently verify the clinic and water reports. (fictional_scenario)
+- 2026-08-02: [S1: Fictional community aid bulletin, 2026-08-02] A fictional local aid group reports that a community clinic has reduced its opening hours because staff cannot reliably reach the facility. (fictional_scenario)
+- 2026-08-02: [S2: Fictional municipal update, 2026-08-02] A fictional municipal update says that water deliveries to two districts have been interrupted. (fictional_scenario)
+- 2026-08-03: [S3: Fictional relief agency note, 2026-08-03] A fictional relief agency says it is seeking confirmation from local partners and cannot independently verify the clinic and water reports. (fictional_scenario)
 
 ## Statements and their sources
 

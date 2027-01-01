@@ -17,6 +17,8 @@ def main(argv=None) -> int:
     ap.add_argument("--docx", action="store_true", help="also write a Word copy (needs python-docx)")
     ap.add_argument("--pdf", action="store_true", help="also write a PDF copy")
     ap.add_argument("--out", type=Path, default=Path("out"))
+    ap.add_argument("--lang", choices=["en", "ur", "ar"], default="en",
+                    help="language of the brief's own words; quoted statements stay in their original words")
     ap.add_argument("--names", type=Path, help="text file of civilians' names to hide, one per line")
     ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with ConflictLens and MENA verification")
     a = ap.parse_args(argv)
@@ -32,6 +34,11 @@ def main(argv=None) -> int:
         reports = B.read_reports(a.reports)
     md = B.brief(reports, a.title)
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.lang != "en":
+        from . import languages as LG
+
+        md = LG.localise(md, a.lang)
+        (a.out / "brief.html").write_text(LG.html(md, a.lang), encoding="utf-8")
     (a.out / "brief.md").write_text(md, encoding="utf-8")
     cl = B.claims(reports)
     (a.out / "figures.json").write_text(json.dumps(B.figure_ranges(cl, reports), indent=1), encoding="utf-8")
