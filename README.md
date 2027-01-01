@@ -168,3 +168,8 @@ names too, pass `--names names.txt` (one per line). Ordinary counts and dates st
 `--lang ur` or `--lang ar` writes the brief's headings, labels and notes in Urdu or Arabic, plus a right-to-left
 `brief.html` for reading or printing. Statements and events quoted from reports stay in their original words,
 because a machine translation of evidence could change what a source said.
+
+## Papers from MUAVİN's deep research
+
+Run `muavin deepresearch "your question" --out folder`, then `python -m sentinelaid.brief_cli reports/ --research folder`. Related papers (title, year, venue, DOI)
+are added as background reading, kept apart from the primary evidence; they never change a verdict or a figure.

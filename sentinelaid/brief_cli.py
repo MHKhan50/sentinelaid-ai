@@ -19,6 +19,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=Path("out"))
     ap.add_argument("--lang", choices=["en", "ur", "ar"], default="en",
                     help="language of the brief's own words; quoted statements stay in their original words")
+    ap.add_argument("--research", type=Path, help="a MUAVİN deep research folder (papers.json): add related "
+                    "papers as background reading")
     ap.add_argument("--names", type=Path, help="text file of civilians' names to hide, one per line")
     ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with ConflictLens and MENA verification")
     a = ap.parse_args(argv)
@@ -33,6 +35,12 @@ def main(argv=None) -> int:
     else:
         reports = B.read_reports(a.reports)
     md = B.brief(reports, a.title)
+    if a.research:
+        from . import research_link as RL
+
+        extra = RL.markdown(RL.related(RL.load(a.research), a.title + " " + " ".join(B.needs_summary(reports))),
+                            "Background research (from MUAVİN's literature search)")
+        md = md.rstrip("\n") + "\n" + extra
     a.out.mkdir(parents=True, exist_ok=True)
     if a.lang != "en":
         from . import languages as LG
