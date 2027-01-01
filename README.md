@@ -180,3 +180,9 @@ Figures for people killed, injured and displaced are also read from reports in A
 Russian, Ukrainian and French: Arabic-Indic and Persian digits are converted, words for thousand and million are
 applied, and the sentence is kept in its original words next to the figure so a reader of the language can check
 it. Keyword lists (`sentinelaid/figures_ml.py`, `sentinelaid/lexicon.py`) are open to correction.
+
+### IHL principles from ConflictLens
+
+`--ihl` runs ConflictLens on the same reports (set `CONFLICTLENS_CMD`, e.g. `python -m conflict_lens.claims_cli`)
+and adds which IHL principles the claims touch (distinction, proportionality, precaution, medical protection,
+humanitarian access). These are research tags for the reader, never findings that a law was broken.

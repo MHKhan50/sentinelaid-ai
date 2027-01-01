@@ -19,6 +19,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=Path("out"))
     ap.add_argument("--lang", choices=["en", "ur", "ar"], default="en",
                     help="language of the brief's own words; quoted statements stay in their original words")
+    ap.add_argument("--ihl", action="store_true", help="add ConflictLens's IHL principle tags (set CONFLICTLENS_CMD)")
     ap.add_argument("--research", type=Path, help="a MUAVİN deep research folder (papers.json): add related "
                     "papers as background reading")
     ap.add_argument("--names", type=Path, help="text file of civilians' names to hide, one per line")
@@ -35,6 +36,14 @@ def main(argv=None) -> int:
     else:
         reports = B.read_reports(a.reports)
     md = B.brief(reports, a.title)
+    if a.ihl:
+        from . import ihl
+
+        rows = ihl.tags(a.reports)
+        if rows is None:
+            print("IHL part skipped: ConflictLens is not set up (CONFLICTLENS_CMD)")
+        else:
+            md = md.rstrip("\n") + "\n" + ihl.markdown(rows)
     if a.research:
         from . import research_link as RL
 

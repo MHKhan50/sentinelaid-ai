@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--ihl`: IHL principle tags from ConflictLens in the brief.
 - Figures read from Arabic, Persian, Urdu, Turkish, Russian, Ukrainian and French reports.
 - `--research`: related papers from MUAVİN's deep research as background reading.
 - `--lang ur|ar`: Urdu and Arabic briefs with a right-to-left HTML copy.
