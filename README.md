@@ -156,3 +156,9 @@ python -m sentinelaid.brief_cli reports.csv --title "Flood situation brief" --do
 - e-mail addresses and phone numbers are masked
 
 It is for research and reporting only: it does not locate people or advise on operations.
+
+### Privacy masking
+
+Before anything is written to a brief, SentinelAid hides emails, phone numbers, exact coordinates (decimal and
+degree-minute-second), military grid references, street addresses, and photo files and links. To hide civilians'
+names too, pass `--names names.txt` (one per line). Ordinary counts and dates stay as they are.

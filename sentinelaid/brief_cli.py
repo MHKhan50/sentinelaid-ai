@@ -17,8 +17,11 @@ def main(argv=None) -> int:
     ap.add_argument("--docx", action="store_true", help="also write a Word copy (needs python-docx)")
     ap.add_argument("--pdf", action="store_true", help="also write a PDF copy")
     ap.add_argument("--out", type=Path, default=Path("out"))
+    ap.add_argument("--names", type=Path, help="text file of civilians' names to hide, one per line")
     ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with ConflictLens and MENA verification")
     a = ap.parse_args(argv)
+    if a.names:
+        B.PRIVATE_NAMES[:] = [n.strip() for n in a.names.read_text(encoding="utf-8").splitlines() if n.strip()]
     if a.reports.is_dir():
         reports = [
             B.read_document(f)

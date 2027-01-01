@@ -70,9 +70,28 @@ def read_reports(path: Path) -> List[Dict]:
     return rows
 
 
+PRIVATE_NAMES: List[str] = []          # names of civilians to hide, set from --names
+COORD = re.compile(r"-?\d{1,3}\.\d{3,}\s*°?\s*[NSns]?\s*,\s*-?\d{1,3}\.\d{3,}\s*°?\s*[EWew]?")
+DMS = re.compile(r"\d{1,3}°\s*\d{1,2}[′']\s*(?:\d{1,2}(?:\.\d+)?[″\"])?\s*[NS][, ]+\d{1,3}°\s*\d{1,2}[′']\s*"
+                 r"(?:\d{1,2}(?:\.\d+)?[″\"])?\s*[EW]")
+MGRS = re.compile(r"\b\d{1,2}[C-HJ-NP-X]\s?[A-HJ-NP-Z]{2}\s?\d{4,10}\b")
+STREET = re.compile(r"\b\d{1,4}\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)*\s(?:Street|St|Road|Rd|Avenue|Ave|Lane|Way)\b")
+PHOTO = re.compile(r"(<img[^>]*>|https?://\S+\.(?:jpe?g|png|webp|heic)\b|\b\S+\.(?:jpe?g|png|heic)\b)", re.I)
+
+
 def mask(text: str) -> str:
+    """Hides what could endanger people: emails, phone numbers, exact coordinates and grid references, street
+    addresses, photo files and links, and the names of civilians given with --names."""
     text = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "[email]", text)
-    return re.sub(r"\+?\d[\d ()-]{8,}\d", "[phone]", text)
+    text = re.sub(r"\+?\d[\d ()-]{8,}\d", "[phone]", text)
+    text = DMS.sub("[exact location removed]", COORD.sub("[exact location removed]", text))
+    text = MGRS.sub("[grid reference removed]", text)
+    text = STREET.sub("[address removed]", text)
+    text = PHOTO.sub("[photo removed]", text)
+    for n in PRIVATE_NAMES:
+        if n.strip():
+            text = re.sub(r"\b" + re.escape(n.strip()) + r"\b", "[name]", text, flags=re.I)
+    return text
 
 
 def sentences(text: str) -> List[str]:
