@@ -17,6 +17,7 @@ def main(argv=None) -> int:
     ap.add_argument("--docx", action="store_true", help="also write a Word copy (needs python-docx)")
     ap.add_argument("--pdf", action="store_true", help="also write a PDF copy")
     ap.add_argument("--out", type=Path, default=Path("out"))
+    ap.add_argument("--ledger", type=Path, help="shared claims ledger (JSON) with ConflictLens and MENA verification")
     a = ap.parse_args(argv)
     if a.reports.is_dir():
         reports = [
@@ -31,6 +32,22 @@ def main(argv=None) -> int:
     (a.out / "brief.md").write_text(md, encoding="utf-8")
     cl = B.claims(reports)
     (a.out / "figures.json").write_text(json.dumps(B.figure_ranges(cl, reports), indent=1), encoding="utf-8")
+    if a.ledger:
+        from . import ledger as L
+
+        origin = B.copies(reports)
+        entries = [L.entry(c["sentence"], "SentinelAid", what=c["what"], date=c["date"], sources=[c["source"]],
+                           links=[c["url"]] if c["url"] else [], low=c["value"], high=c["value"],
+                           confidence="single source") for c in cl]
+        merged = L.merge([], entries)
+        for e in merged:                                    # corroborated when independent sources agree
+            indep = {origin.get(s, s) for s in e["sources"]}
+            if len(indep) >= 2:
+                e["confidence"] = "corroborated"
+                e["confidence_by_agent"]["SentinelAid"] = "corroborated"
+        n = L.update(a.ledger, merged)
+        print(f"ledger {a.ledger}: {n['claims']} claims, {n['new']} new, {n['joined']} joined with earlier ones, "
+              f"{n['disagree']} where the tools disagree")
     if a.docx:
         B.to_docx(md, a.out / "brief.docx")
     if a.pdf:
