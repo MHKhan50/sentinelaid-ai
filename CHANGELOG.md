@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to this project, newest first.
+
+## 2026-12-31
+
+- Add document export libraries to requirements
+- Read PDF and HTML reports, add needs summary and PDF brief
+- Add evidence brief tools: independent sources, figure ranges, timeline, unknowns
+
+## 2026-12-30
+
+- Easy start: double-click start file and a short no-terminal guide
+- Tests for the five-agent workflow (order, context, safety rules, input checks, model choice) and the coverage study
