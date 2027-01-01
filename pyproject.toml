@@ -14,6 +14,7 @@ dependencies = ["streamlit>=1.36,<2","requests>=2.31,<3","python-dotenv>=1.0,<2"
 
 [project.scripts]
 sentinelaid = "sentinelaid.brief_cli:main"
+sentinelaid-mcp = "sentinelaid.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["sentinelaid*"]
