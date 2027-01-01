@@ -98,7 +98,7 @@ def mask(text: str) -> str:
 
 
 def sentences(text: str) -> List[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", " ".join(text.split())) if len(s.strip()) > 20]
+    return [s.strip() for s in re.split(r"(?<=[.!?؟۔])\s+", " ".join(text.split())) if len(s.strip()) > 20]
 
 
 def _num(m) -> float:
@@ -109,9 +109,21 @@ def _num(m) -> float:
 
 def claims(reports: List[Dict]) -> List[Dict]:
     """Sentences that state a count (people displaced, cases, deaths...), one row per figure, with the source."""
+    from . import figures_ml, lexicon
+
+    ml_sector = {"medical": "health", "water": "water_sanitation", "food": "food", "shelter": "shelter",
+                 "transport": "access"}
     out = []
     for r in reports:
         for s in sentences(r.get("text", "")):
+            if not s.isascii():                 # Arabic, Persian, Urdu, Turkish, Russian, Ukrainian, French...
+                for f in figures_ml.figures(s):
+                    need = next((ml_sector[n] for n in lexicon.needs(s) if n in ml_sector), "general")
+                    out.append({"what": f["what"], "value": f["value"], "sentence": mask(s)[:300],
+                                "source": r.get("source", ""), "url": r.get("url", ""), "date": r.get("date", ""),
+                                "sector": need, "language_read": lexicon.script(s)})
+                if not re.search(r"[A-Za-z]{4,} [A-Za-z]{4,}", s):
+                    continue
             for m in NUM.finditer(s):
                 out.append(
                     {

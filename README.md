@@ -173,3 +173,10 @@ because a machine translation of evidence could change what a source said.
 
 Run `muavin deepresearch "your question" --out folder`, then `python -m sentinelaid.brief_cli reports/ --research folder`. Related papers (title, year, venue, DOI)
 are added as background reading, kept apart from the primary evidence; they never change a verdict or a figure.
+
+### Reports in other languages
+
+Figures for people killed, injured and displaced are also read from reports in Arabic, Persian, Urdu, Turkish,
+Russian, Ukrainian and French: Arabic-Indic and Persian digits are converted, words for thousand and million are
+applied, and the sentence is kept in its original words next to the figure so a reader of the language can check
+it. Keyword lists (`sentinelaid/figures_ml.py`, `sentinelaid/lexicon.py`) are open to correction.
